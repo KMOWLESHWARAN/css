@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Fundamentals — Interactive Beginner's Guide</title>
+  <style>
+    :root {
+      --bg-page: #faf8f5;
+      --bg-card: #ffffff;
+      --bg-soft: #f3efe8;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --border: #e7e5e4;
+      --border-strong: #d6d3d1;
+      --ink: #1c1917;
+      --ink-secondary: #44403c;
+      --ink-muted: #78716c;
+      --emerald: #0f766e;
+      --emerald-soft: #e6f4f1;
+      --emerald-border: #99d5cc;
+      --terracotta: #c2410c;
+      --terracotta-soft: #fff0e8;
+      --shadow-card: 0 4px 20px rgba(28, 25, 23, 0.05);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* ============================================================
+       CSS FLEXBOX VISUAL CHEATSHEET (PURE HTML/CSS VECTOR BOXES)
+       ============================================================ */
+    .flex-cheatsheet {
+      margin-top: 8px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .fc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 10px;
+    }
+
+    .fc-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .fc-header span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .fc-group-title {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    .fc-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .fc-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 12px;
+    }
+
+    .fc-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 20px;
+    }
+
+    .fc-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fc-box {
+      height: 104px;
+      padding: 8px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #ffffff;
+      display: flex;
+      gap: 5px;
+    }
+
+    .fc-box-tall {
+      height: 118px;
+      flex-wrap: wrap;
+      align-content: flex-start;
+    }
+
+    .fc-pill {
+      background: var(--emerald);
+      border-radius: 5px;
+      min-width: 22px;
+      min-height: 18px;
+      flex-shrink: 0;
+    }
+
+    .fc-pill.alt {
+      background: var(--terracotta);
+    }
+
+    /* flex-direction items */
+    .fc-dir-row { flex-direction: row; }
+    .fc-dir-col { flex-direction: column; }
+    .fc-dir-row-rev { flex-direction: row-reverse; }
+    .fc-dir-col-rev { flex-direction: column-reverse; }
+
+    .fc-pill-dir {
+      width: 26px;
+      height: 22px;
+    }
+    .fc-dir-col .fc-pill-dir,
+    .fc-dir-col-rev .fc-pill-dir {
+      width: 100%;
+      height: 22px;
+    }
+
+    /* align-items items */
+    .fc-ai-start { align-items: flex-start; }
+    .fc-ai-center { align-items: center; }
+    .fc-ai-end { align-items: flex-end; }
+    .fc-ai-stretch { align-items: stretch; }
+
+    .fc-pill-sm { flex: 1; height: 28px; }
+    .fc-pill-lg { flex: 1; height: 48px; }
+    .fc-pill-md { flex: 1; height: 36px; }
+    .fc-ai-stretch .fc-pill { height: auto; }
+
+    /* justify-content items */
+    .fc-jc-start { justify-content: flex-start; align-items: center; }
+    .fc-jc-center { justify-content: center; align-items: center; }
+    .fc-jc-end { justify-content: flex-end; align-items: center; }
+    .fc-jc-between { justify-content: space-between; align-items: center; }
+    .fc-jc-around { justify-content: space-around; align-items: center; }
+    .fc-jc-evenly { justify-content: space-evenly; align-items: center; }
+
+    .fc-pill-bar {
+      width: 20px;
+      height: 62px;
+    }
+
+    /* align-content items */
+    .fc-ac-start { align-content: flex-start; }
+    .fc-ac-center { align-content: center; }
+    .fc-ac-end { align-content: flex-end; }
+    .fc-ac-stretch { align-content: stretch; }
+    .fc-ac-between { align-content: space-between; }
+    .fc-ac-around { align-content: space-around; }
+
+    .fc-pill-wrap {
+      width: calc(33.333% - 4px);
+      height: 22px;
+    }
+    .fc-ac-stretch .fc-pill-wrap {
+      height: auto;
+      min-height: 22px;
+    }
+
+    .fc-label {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ============================================================
+       HERO HEADER
+       ============================================================ */
+    .hero {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      max-width: 760px;
+      font-size: 1rem;
+      color: var(--ink-secondary);
+    }
+
+    /* ============================================================
+       STICKY TOP NAVIGATION BAR
+       ============================================================ */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .nav-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .nav-link {
+      flex-shrink: 0;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      outline: none;
+    }
+
+    /* ============================================================
+       MAIN TOPIC SECTIONS
+       ============================================================ */
+    main {
+      padding: 32px 0 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .topic-card {
+      scroll-margin-top: 84px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .topic-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .topic-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .topic-title {
+      margin: 4px 0 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .cat-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      white-space: nowrap;
+    }
+
+    .lead-box {
+      background: var(--bg-soft);
+      border-left: 4px solid var(--emerald);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 16px 20px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .lead-box strong {
+      color: var(--emerald);
+    }
+
+    .note-box {
+      background: var(--terracotta-soft);
+      border-left: 4px solid var(--terracotta);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .note-box strong {
+      color: var(--terracotta);
+    }
+
+    .section-subtitle {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--terracotta);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-width: 0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table code {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       SPACIOUS INTERACTIVE LABS
+       ============================================================ */
+    .lab {
+      background: #fdfcfa;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .lab-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+    }
+
+    .lab-label::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      min-width: 0;
+    }
+
+    .control-item span {
+      color: var(--emerald);
+      font-family: var(--font-mono);
+    }
+
+    .control-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .control-item select,
+    .control-item input[type="color"] {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .control-item input[type="color"] {
+      height: 36px;
+      padding: 2px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .action-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       DARK-SLATE CODE BLOCKS WITH COPY TOOLBAR
+       ============================================================ */
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .code-box {
+      border-radius: var(--radius-md);
+      background: var(--bg-code);
+      overflow: hidden;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--bg-code-bar);
+      border-bottom: 1px solid #334155;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lang-badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(15, 118, 110, 0.35);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+    }
+
+    .lang-badge.html {
+      background: rgba(194, 65, 12, 0.3);
+      color: #fdba74;
+      border-color: rgba(253, 186, 116, 0.35);
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: #5eead4;
+      color: #5eead4;
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .code-box pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    /* Syntax colors */
+    .tok-comment { color: #64748b; font-style: italic; }
+    .tok-prop { color: #7dd3fc; }
+    .tok-val { color: #6ee7b7; }
+    .tok-sel { color: #fcd34d; }
+    .tok-tag { color: #38bdf8; }
+    .tok-attr { color: #c4b5fd; }
+    .tok-str { color: #86efac; }
+
+    /* ============================================================
+       TOPIC-SPECIFIC LAB HELPERS
+       ============================================================ */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .sel-stage {
+      min-height: 240px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .sel-stage .hl {
+      outline: 3px solid var(--terracotta) !important;
+      background: var(--terracotta-soft) !important;
+      border-radius: 6px;
+    }
+
+    .checkerboard {
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    /* Flexbox Axis Overlay Indicators */
+    .flex-wrapper {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 34px 24px 24px 36px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .axis-badge {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 2;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .axis-main {
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .axis-cross {
+      top: 50%;
+      left: 6px;
+      transform: translateY(-50%) rotate(-90deg);
+      transform-origin: left center;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid rgba(194, 65, 12, 0.35);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="container">
+      <span class="hero-badge">Interactive Reference</span>
+      <h1>CSS Fundamentals — Interactive Beginner's Guide</h1>
+      <p>Learn Cascading Style Sheets from scratch with warm visual labs, side-by-side comparisons, pure HTML/CSS cheatsheets, and copy-ready sample code snippets.</p>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="nav-wrap" aria-label="CSS Topics">
+    <div class="container">
+      <div class="nav-scroll">
+        <a class="nav-link" href="#topic-1">01. Intro &amp; Types</a>
+        <a class="nav-link" href="#topic-2">02. Selectors</a>
+        <a class="nav-link" href="#topic-3">03. Box Model</a>
+        <a class="nav-link" href="#topic-4">04. Box-Sizing</a>
+        <a class="nav-link" href="#topic-5">05. Colors</a>
+        <a class="nav-link" href="#topic-6">06. Backgrounds</a>
+        <a class="nav-link" href="#topic-7">07. Box-Shadow</a>
+        <a class="nav-link" href="#topic-8">08. Typography</a>
+        <a class="nav-link" href="#topic-9">09. Display &amp; Flexbox</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ============================================================
+         TOPIC 1: CSS PURPOSE & TYPES
+         ============================================================ -->
+    <section class="topic-card" id="topic-1">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 01</span>
+          <h2 class="topic-title">CSS Purpose &amp; 3 Ways to Add CSS</h2>
+        </div>
+        <span class="cat-badge">Basics</span>
+      </div>
+
+      <div class="lead-box">
+        <strong>CSS (Cascading Style Sheets)</strong> controls the visual presentation of HTML elements—colors, fonts, spacing, borders, and responsive layouts. HTML provides the structure; CSS provides the design.
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Interactive Lab — With CSS vs. Raw HTML</span>
+        <div class="controls-row">
+          <button type="button" class="action-btn active" id="t1-styled">With CSS</button>
+          <button type="button" class="action-btn" id="t1-raw">Raw HTML Only</button>
+        </div>
+        <div style="display:flex;justify-content:center;padding:16px;background:var(--bg-soft);border-radius:10px;">
+          <div id="t1-card" style="width:100%;max-width:460px;padding:22px;border-radius:12px;border:1px solid #99d5cc;background:#e6f4f1;transition:all 0.25s;">
+            <h3 id="t1-h" style="margin:0 0 8px;color:#0f766e;font-size:1.25rem;">Welcome to CSS</h3>
+            <p id="t1-p" style="margin:0 0 14px;color:#1c1917;font-size:0.94rem;">One stylesheet transforms plain HTML into a clean, readable interface.</p>
+            <button type="button" id="t1-btn" style="background:#0f766e;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;">Start Learning</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Type</th><th>Where It Lives</th><th>Best For</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Inline CSS</strong></td><td>Inside an HTML tag's <code>style=""</code> attribute</td><td>Quick one-off tweaks or email templates</td><td>Highest (hardest to maintain)</td></tr>
+            <tr><td><strong>2. Internal CSS</strong></td><td>Inside <code>&lt;style&gt;...&lt;/style&gt;</code> in the <code>&lt;head&gt;</code></td><td>Single-page demos &amp; prototypes</td><td>Medium</td></tr>
+            <tr><td><strong>3. External CSS</strong></td><td>Separate <code>styles.css</code> file linked via <code>&lt;link&gt;</code></td><td>Real multi-page websites (recommended)</td><td>Standard / Cleanest</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code — 3 Ways to Add CSS</h3>
+        <div class="code-grid">
+          <div class="code-box">
+            <div class="code-bar">
+              <div class="code-bar-left"><span class="lang-badge html">HTML</span><span>inline-and-internal.html</span></div>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>&lt;!-- 1. Inline CSS --&gt;
+&lt;p style="color: #0f766e; font-weight: bold;"&gt;Inline styled text&lt;/p&gt;
+
+&lt;!-- 2. Internal CSS (inside &lt;head&gt;) --&gt;
+&lt;style&gt;
+  .title { color: #c2410c; }
+&lt;/style&gt;
+
+&lt;!-- 3. External CSS (inside &lt;head&gt;) --&gt;
+&lt;link rel="stylesheet" href="styles.css"&gt;</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar">
+              <div class="code-bar-left"><span class="lang-badge">CSS</span><span>styles.css</span></div>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>/* External stylesheet applied to all pages */
+body {
+  font-family: system-ui, sans-serif;
+  background-color: #faf8f5;
+  color: #1c1917;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 2: CSS SELECTORS
+         ============================================================ -->
+    <section class="topic-card" id="topic-2">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 02</span>
+          <h2 class="topic-title">CSS Selectors</h2>
+        </div>
+        <span class="cat-badge">Selectors</span>
+      </div>
+
+      <div class="lead-box">
+        <strong>Purpose:</strong> A selector tells the browser <em>which</em> HTML elements should receive a CSS rule. <strong>Specificity Quick Note:</strong> When two rules conflict, more specific selectors win: <code>ID (#)</code> beats <code>Class (.)</code>, which beats <code>Element (tag)</code>, which beats <code>Universal (*)</code>.
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Selector Type</th><th>Syntax</th><th>Example</th><th>What It Matches</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Universal</strong></td><td><code>*</code></td><td><code>* { box-sizing: border-box; }</code></td><td>Every element on the page</td></tr>
+            <tr><td>2</td><td><strong>Element / Tag</strong></td><td><code>tag</code></td><td><code>p { color: #44403c; }</code></td><td>All matching HTML tags</td></tr>
+            <tr><td>3</td><td><strong>Class</strong></td><td><code>.name</code></td><td><code>.highlight { background: #fff0e8; }</code></td><td>Any element with <code>class="highlight"</code></td></tr>
+            <tr><td>4</td><td><strong>ID</strong></td><td><code>#name</code></td><td><code>#special { color: #0f766e; }</code></td><td>The single element with <code>id="special"</code></td></tr>
+            <tr><td>5</td><td><strong>Group</strong></td><td><code>a, b</code></td><td><code>h1, h2 { margin: 0; }</code></td><td>Multiple selectors sharing one rule</td></tr>
+            <tr><td>6</td><td><strong>Descendant / Child</strong></td><td><code>A B</code> / <code>A &gt; B</code></td><td><code>div &gt; span { color: #c2410c; }</code></td><td>Nested or direct child elements</td></tr>
+            <tr><td>7</td><td><strong>Pseudo-class</strong></td><td><code>:state</code></td><td><code>button:hover, input:focus</code></td><td>Elements in a specific user state</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Selector Highlighter Lab</span>
+        <div class="controls-row" id="sel-buttons">
+          <button type="button" class="action-btn" data-sel="none">Clear</button>
+          <button type="button" class="action-btn" data-sel="*">*</button>
+          <button type="button" class="action-btn" data-sel="p">p</button>
+          <button type="button" class="action-btn" data-sel=".highlight">.highlight</button>
+          <button type="button" class="action-btn" data-sel="#special">#special</button>
+          <button type="button" class="action-btn" data-sel="div > span">div &gt; span</button>
+          <button type="button" class="action-btn" data-sel="button">button:hover</button>
+        </div>
+        <div class="sel-stage" id="sel-stage">
+          <h3 id="special" style="margin:0;padding:8px 12px;">Course Heading (#special)</h3>
+          <p style="margin:0;padding:8px 12px;">Regular paragraph element (&lt;p&gt;).</p>
+          <p class="highlight" style="margin:0;padding:8px 12px;">Featured paragraph with class="highlight" (&lt;p class="highlight"&gt;).</p>
+          <div style="padding:12px;border:1px solid #e7e5e4;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <span style="padding:6px 10px;background:#f3efe8;border-radius:6px;">Direct child span (div &gt; span)</span>
+            <button type="button" style="padding:8px 16px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">Hover Me (button)</button>
+          </div>
+        </div>
+        <div class="code-box">
+          <div class="code-bar">
+            <div class="code-bar-left"><span class="lang-badge">CSS</span><span>Active Selector Readout</span></div>
+            <button type="button" class="copy-btn">Copy Code</button>
+          </div>
+          <pre><code id="sel-live-code">/* Click any selector chip above to inspect its CSS rule */</code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-grid">
+          <div class="code-box">
+            <div class="code-bar">
+              <div class="code-bar-left"><span class="lang-badge html">HTML</span><span>selectors.html</span></div>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>&lt;h2 id="header"&gt;CSS Selectors Demo&lt;/h2&gt;
+&lt;p&gt;Normal paragraph text.&lt;/p&gt;
+&lt;p class="card"&gt;Card paragraph with class.&lt;/p&gt;
+&lt;nav&gt;&lt;a href="#"&gt;Nav Link&lt;/a&gt;&lt;/nav&gt;
+&lt;button&gt;Hover over me&lt;/button&gt;</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar">
+              <div class="code-bar-left"><span class="lang-badge">CSS</span><span>selectors.css</span></div>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>* { box-sizing: border-box; }
+h1, h2 { font-family: system-ui, sans-serif; }
+p { color: #44403c; }
+.card { background: #fff0e8; padding: 12px; }
+#header { color: #0f766e; }
+nav a { text-decoration: none; color: #0f766e; }
+button:hover { opacity: 0.85; cursor: pointer; }</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 3: CSS BOX MODEL
+         ============================================================ -->
+    <section class="topic-card" id="topic-3">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 03</span>
+          <h2 class="topic-title">CSS Box Model</h2>
+        </div>
+        <span class="cat-badge">Box Model</span>
+      </div>
+
+      <div class="lead-box">
+        Every HTML element is a rectangular box made of concentric layers from inside out: <strong>Content → Padding → Border → Margin</strong> (plus optional <strong>Outline</strong> which never shifts layout).
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Property</th><th>Definition</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>width / height</code></td><td>Controls the size of the inner content box</td><td><code>width: 240px; height: 100px;</code></td></tr>
+            <tr><td><code>padding</code></td><td>Transparent cushion inside the border, around content</td><td><code>padding: 20px;</code></td></tr>
+            <tr><td><code>border</code></td><td>Solid/dashed frame wrapping padding and content</td><td><code>border: 4px solid #0f766e;</code></td></tr>
+            <tr><td><code>margin</code></td><td>Transparent outer space separating neighboring boxes</td><td><code>margin: 24px auto;</code></td></tr>
+            <tr><td><code>outline</code></td><td>Line drawn outside the border without changing box size</td><td><code>outline: 2px dashed #c2410c;</code></td></tr>
+            <tr><td><code>Shorthand (TRBL)</code></td><td>4 values go clockwise: <strong>Top → Right → Bottom → Left</strong></td><td><code>padding: 10px 20px 15px 5px;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Box Model Lab</span>
+        <div class="controls-grid">
+          <label class="control-item">Padding: <span id="bm-pad-val">24px</span><input type="range" id="bm-pad" min="0" max="48" value="24" /></label>
+          <label class="control-item">Border Width: <span id="bm-brd-val">6px</span><input type="range" id="bm-brd" min="0" max="16" value="6" /></label>
+          <label class="control-item">Margin: <span id="bm-mgn-val">24px</span><input type="range" id="bm-mgn" min="0" max="48" value="24" /></label>
+        </div>
+        <div style="min-height:250px;display:flex;align-items:center;justify-content:center;background:#fef3c7;border:2px dashed #d97706;border-radius:10px;overflow:auto;padding:12px;">
+          <div id="bm-box" style="margin:24px;border:6px solid #0f766e;padding:24px;background:#e6f4f1;border-radius:8px;outline:2px dashed #c2410c;outline-offset:4px;transition:all 0.1s;">
+            <div style="width:180px;height:68px;display:flex;align-items:center;justify-content:center;background:#ffffff;border:1px solid #99d5cc;border-radius:4px;font-weight:700;color:#0f766e;font-size:0.9rem;">
+              Content (180×68)
+            </div>
+          </div>
+        </div>
+        <p id="bm-dim-readout" style="margin:0;font-family:var(--font-mono);font-size:0.84rem;color:var(--ink-secondary);"></p>
+        <div class="code-box">
+          <div class="code-bar">
+            <div class="code-bar-left"><span class="lang-badge">CSS</span><span>Live Box Model Code</span></div>
+            <button type="button" class="copy-btn">Copy Code</button>
+          </div>
+          <pre><code id="bm-live-code"></code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-grid">
+          <div class="code-box">
+            <div class="code-bar"><div class="code-bar-left"><span class="lang-badge html">HTML</span><span>box-model.html</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+            <pre><code>&lt;div class="box"&gt;Hello Box Model&lt;/div&gt;</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>box-model.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+            <pre><code>.box {
+  width: 220px;
+  padding: 20px;              /* inner cushion */
+  border: 6px solid #0f766e;  /* visible frame */
+  margin: 24px;               /* outer gap */
+  outline: 2px dashed #c2410c;
+  background-color: #e6f4f1;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 4: CSS BOX-SIZING
+         ============================================================ -->
+    <section class="topic-card" id="topic-4">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 04</span>
+          <h2 class="topic-title">CSS Box-Sizing (<code>content-box</code> vs. <code>border-box</code>)</h2>
+        </div>
+        <span class="cat-badge">Box Model</span>
+      </div>
+
+      <div class="lead-box">
+        With default <code>content-box</code>, padding and border are <strong>added on top</strong> of your declared width — causing overflow. With <code>border-box</code>, padding and border are <strong>absorbed inside</strong> the declared width so layouts stay exact.
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Side-by-Side Live Comparison Lab (Declared Width: 240px, Border: 8px)</span>
+        <div class="controls-grid">
+          <label class="control-item">Drag Padding to Watch Width Behavior: <span id="bs-pad-val">24px</span>
+            <input type="range" id="bs-pad" min="0" max="48" value="24" />
+          </label>
+        </div>
+        <div class="two-col" style="padding:18px;background:#ffffff;border:1px dashed var(--border-strong);border-radius:10px;min-height:200px;align-items:center;">
+          <div style="overflow-x:auto;">
+            <div id="bs-content" style="box-sizing:content-box;width:240px;padding:24px;border:8px solid #c2410c;background:#fff0e8;border-radius:8px;font-size:0.88rem;">
+              <strong>content-box (default)</strong><br />
+              Declared: <code>240px</code><br />
+              Actual: <strong id="bs-content-w">304px</strong>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <div id="bs-border" style="box-sizing:border-box;width:240px;padding:24px;border:8px solid #0f766e;background:#e6f4f1;border-radius:8px;font-size:0.88rem;">
+              <strong>border-box (recommended)</strong><br />
+              Declared: <code>240px</code><br />
+              Actual: <strong id="bs-border-w">240px</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>box-sizing-reset.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code>/* Industry-standard reset at the top of every stylesheet */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.card {
+  width: 240px;
+  padding: 24px;
+  border: 8px solid #0f766e;
+  /* Total rendered width stays exactly 240px! */
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 5: CSS COLORS
+         ============================================================ -->
+    <section class="topic-card" id="topic-5">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 05</span>
+          <h2 class="topic-title">CSS Colors (All 6 Formats)</h2>
+        </div>
+        <span class="cat-badge">Visuals</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Format</th><th>Syntax Example</th><th>How It Works</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Named / Solid</strong></td><td><code>teal</code>, <code>tomato</code></td><td>Built-in CSS color keyword names.</td></tr>
+            <tr><td><strong>HEX</strong></td><td><code>#0f766e</code></td><td>6 hexadecimal digits: Red (<code>0f</code>), Green (<code>76</code>), Blue (<code>6e</code>).</td></tr>
+            <tr><td><strong>RGB</strong></td><td><code>rgb(15, 118, 110)</code></td><td>Red, Green, and Blue channels from <code>0</code> to <code>255</code>.</td></tr>
+            <tr><td><strong>RGBA</strong></td><td><code>rgba(15, 118, 110, 0.5)</code></td><td>RGB plus Alpha opacity from <code>0</code> (clear) to <code>1</code> (solid).</td></tr>
+            <tr><td><strong>HSL</strong></td><td><code>hsl(175, 77%, 26%)</code></td><td>Hue (0–360°), Saturation (%), and Lightness (%).</td></tr>
+            <tr><td><strong>HSLA</strong></td><td><code>hsla(175, 77%, 26%, 0.5)</code></td><td>HSL plus Alpha opacity from <code>0</code> to <code>1</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Color Mixer Lab</span>
+        <div class="controls-grid">
+          <label class="control-item">Red (R): <span id="c-r-val">15</span><input type="range" id="c-r" min="0" max="255" value="15" /></label>
+          <label class="control-item">Green (G): <span id="c-g-val">118</span><input type="range" id="c-g" min="0" max="255" value="118" /></label>
+          <label class="control-item">Blue (B): <span id="c-b-val">110</span><input type="range" id="c-b" min="0" max="255" value="110" /></label>
+          <label class="control-item">Alpha (A): <span id="c-a-val">1.00</span><input type="range" id="c-a" min="0" max="1" step="0.05" value="1" /></label>
+        </div>
+        <div class="two-col" style="align-items:center;">
+          <div class="checkerboard" style="height:170px;border-radius:12px;border:1px solid var(--border-strong);overflow:hidden;">
+            <div id="c-swatch" style="width:100%;height:100%;background:rgba(15,118,110,1);"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <tbody id="c-outputs">
+                <tr><td><strong>HEX</strong></td><td><code id="c-out-hex">#0f766e</code></td></tr>
+                <tr><td><strong>RGB</strong></td><td><code id="c-out-rgb">rgb(15, 118, 110)</code></td></tr>
+                <tr><td><strong>RGBA</strong></td><td><code id="c-out-rgba">rgba(15, 118, 110, 1)</code></td></tr>
+                <tr><td><strong>HSL</strong></td><td><code id="c-out-hsl">hsl(175, 77%, 26%)</code></td></tr>
+                <tr><td><strong>HSLA</strong></td><td><code id="c-out-hsla">hsla(175, 77%, 26%, 1)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>colors.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code>.named  { color: teal; }
+.hex    { color: #0f766e; }
+.rgb    { background-color: rgb(15, 118, 110); }
+.rgba   { background-color: rgba(15, 118, 110, 0.5); }
+.hsl    { color: hsl(175, 77%, 26%); }
+.hsla   { background-color: hsla(175, 77%, 26%, 0.5); }</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 6: CSS BACKGROUNDS
+         ============================================================ -->
+    <section class="topic-card" id="topic-6">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 06</span>
+          <h2 class="topic-title">CSS Backgrounds</h2>
+        </div>
+        <span class="cat-badge">Visuals</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Property</th><th>Purpose</th><th>Common Values</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>background-color</code></td><td>Solid color fill behind content</td><td><code>#e6f4f1</code>, <code>rgba(...)</code></td></tr>
+            <tr><td><code>background-image</code></td><td>Places an image or gradient behind content</td><td><code>url("...")</code>, <code>linear-gradient(...)</code></td></tr>
+            <tr><td><code>background-repeat</code></td><td>Controls how the image tiles</td><td><code>no-repeat</code>, <code>repeat</code>, <code>repeat-x</code>, <code>repeat-y</code></td></tr>
+            <tr><td><code>background-size</code></td><td>Scales the background image</td><td><code>auto</code>, <code>contain</code>, <code>cover</code>, <code>160px</code></td></tr>
+            <tr><td><code>background-position</code></td><td>Positions the image inside the box</td><td><code>center</code>, <code>top left</code>, <code>bottom right</code></td></tr>
+            <tr><td><code>background-attachment</code></td><td>Whether background scrolls with page</td><td><code>scroll</code>, <code>fixed</code></td></tr>
+            <tr><td><code>background-clip</code></td><td>Where the background painting stops</td><td><code>border-box</code>, <code>padding-box</code>, <code>content-box</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Background Lab (300px Tall Full-Width Stage)</span>
+        <div class="controls-grid">
+          <label class="control-item">background-repeat
+            <select id="bg-repeat">
+              <option value="no-repeat" selected>no-repeat</option>
+              <option value="repeat">repeat</option>
+              <option value="repeat-x">repeat-x</option>
+              <option value="repeat-y">repeat-y</option>
+            </select>
+          </label>
+          <label class="control-item">background-size
+            <select id="bg-size">
+              <option value="auto">auto</option>
+              <option value="contain" selected>contain</option>
+              <option value="cover">cover</option>
+              <option value="160px">160px</option>
+            </select>
+          </label>
+          <label class="control-item">background-position
+            <select id="bg-pos">
+              <option value="center" selected>center</option>
+              <option value="top left">top left</option>
+              <option value="top right">top right</option>
+              <option value="bottom center">bottom center</option>
+              <option value="bottom right">bottom right</option>
+            </select>
+          </label>
+        </div>
+        <div id="bg-stage" style="width:100%;min-height:300px;border-radius:12px;border:2px solid var(--emerald-border);background-color:#e6f4f1;"></div>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>Live Background CSS</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code id="bg-live-code"></code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>backgrounds.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code>.hero-banner {
+  min-height: 300px;
+  background-color: #e6f4f1;
+  background-image: url("banner.svg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 7: CSS BOX-SHADOW
+         ============================================================ -->
+    <section class="topic-card" id="topic-7">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 07</span>
+          <h2 class="topic-title">CSS Box-Shadow</h2>
+        </div>
+        <span class="cat-badge">Visuals</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Part</th><th>Meaning</th><th>Example Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>offset-x</code></td><td>Horizontal shift (+ right, − left)</td><td><code>0px</code></td></tr>
+            <tr><td><code>offset-y</code></td><td>Vertical shift (+ down, − up)</td><td><code>12px</code></td></tr>
+            <tr><td><code>blur-radius</code></td><td>Softness of the shadow edge</td><td><code>24px</code></td></tr>
+            <tr><td><code>spread-radius</code></td><td>Grows (+) or shrinks (−) the shadow</td><td><code>0px</code></td></tr>
+            <tr><td><code>color</code></td><td>Shadow tint (usually semi-transparent)</td><td><code>rgba(15, 118, 110, 0.22)</code></td></tr>
+            <tr><td><code>inset</code></td><td>Moves shadow inside the element</td><td><code>inset 0 2px 6px rgba(...)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Box-Shadow Studio</span>
+        <div class="controls-row">
+          <button type="button" class="action-btn" data-preset="soft">Preset: Soft Card</button>
+          <button type="button" class="action-btn" data-preset="float">Preset: Floating Modal</button>
+          <button type="button" class="action-btn" data-preset="inset">Preset: Pressed Inset</button>
+        </div>
+        <div class="controls-grid">
+          <label class="control-item">X Offset: <span id="sh-x-val">0px</span><input type="range" id="sh-x" min="-24" max="24" value="0" /></label>
+          <label class="control-item">Y Offset: <span id="sh-y-val">10px</span><input type="range" id="sh-y" min="-24" max="24" value="10" /></label>
+          <label class="control-item">Blur: <span id="sh-b-val">24px</span><input type="range" id="sh-b" min="0" max="48" value="24" /></label>
+          <label class="control-item">Spread: <span id="sh-s-val">0px</span><input type="range" id="sh-s" min="-12" max="16" value="0" /></label>
+          <label class="control-item">Color<input type="color" id="sh-col" value="#0f766e" /></label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;cursor:pointer;padding-top:18px;">
+            <input type="checkbox" id="sh-inset" style="accent-color:var(--emerald);width:16px;height:16px;" /> inset
+          </label>
+        </div>
+        <div style="min-height:220px;display:flex;align-items:center;justify-content:center;background:#faf8f5;border:1px dashed var(--border-strong);border-radius:12px;padding:24px;">
+          <div id="sh-preview" style="width:100%;max-width:300px;padding:30px;background:#ffffff;border-radius:14px;text-align:center;font-weight:700;color:var(--emerald);font-size:1.05rem;">
+            Elevated Card Preview
+          </div>
+        </div>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>Live Box-Shadow Code</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code id="sh-live-code"></code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>shadow.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code>.card-soft {
+  box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08);
+}
+
+.card-layered {
+  box-shadow:
+    0 2px 4px rgba(15, 118, 110, 0.08),
+    0 12px 28px rgba(15, 118, 110, 0.16);
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 8: CSS TYPOGRAPHY
+         ============================================================ -->
+    <section class="topic-card" id="topic-8">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 08</span>
+          <h2 class="topic-title">CSS Typography</h2>
+        </div>
+        <span class="cat-badge">Typography</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Property</th><th>Purpose</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>font-family</code></td><td>Chooses the typeface family stack</td><td><code>system-ui, sans-serif</code></td></tr>
+            <tr><td><code>font-size</code></td><td>Controls text height/scale</td><td><code>20px</code>, <code>1.25rem</code></td></tr>
+            <tr><td><code>font-weight</code></td><td>Controls stroke boldness</td><td><code>400</code>, <code>600</code>, <code>700</code>, <code>800</code></td></tr>
+            <tr><td><code>line-height</code></td><td>Vertical spacing between lines</td><td><code>1.6</code></td></tr>
+            <tr><td><code>letter-spacing</code></td><td>Horizontal spacing between characters</td><td><code>0.5px</code></td></tr>
+            <tr><td><code>text-align</code></td><td>Horizontal alignment inside block</td><td><code>left | center | right</code></td></tr>
+            <tr><td><code>text-transform</code></td><td>Changes letter capitalization</td><td><code>none | uppercase | capitalize</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Spacious Interactive Typography Lab</span>
+        <div class="controls-grid">
+          <label class="control-item">font-family
+            <select id="ty-fam">
+              <option value="system-ui, sans-serif">Sans-Serif</option>
+              <option value="Georgia, serif">Serif (Georgia)</option>
+              <option value="ui-monospace, monospace">Monospace</option>
+            </select>
+          </label>
+          <label class="control-item">font-size: <span id="ty-size-val">20px</span><input type="range" id="ty-size" min="14" max="40" value="20" /></label>
+          <label class="control-item">font-weight
+            <select id="ty-wt"><option value="400">400</option><option value="600">600</option><option value="700">700</option><option value="800">800</option></select>
+          </label>
+          <label class="control-item">line-height: <span id="ty-lh-val">1.6</span><input type="range" id="ty-lh" min="1.1" max="2.2" step="0.1" value="1.6" /></label>
+          <label class="control-item">letter-spacing: <span id="ty-ls-val">0px</span><input type="range" id="ty-ls" min="-1" max="6" step="0.5" value="0" /></label>
+          <label class="control-item">text-align
+            <select id="ty-align"><option value="left">left</option><option value="center">center</option><option value="right">right</option></select>
+          </label>
+          <label class="control-item">text-transform
+            <select id="ty-tr"><option value="none">none</option><option value="uppercase">uppercase</option><option value="capitalize">capitalize</option></select>
+          </label>
+        </div>
+        <div style="min-height:170px;display:flex;align-items:center;padding:24px;background:#ffffff;border:1px solid var(--border);border-radius:12px;">
+          <p id="ty-sample" style="margin:0;width:100%;font-size:20px;line-height:1.6;">Good typography guides the reader's eye cleanly across phones, tablets, and desktop screens.</p>
+        </div>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>Live Typography CSS</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code id="ty-live-code"></code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>typography.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code>.article-heading {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.article-body {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOPIC 9: CSS DISPLAY & FLEXBOX
+         ============================================================ -->
+    <section class="topic-card" id="topic-9">
+      <div class="topic-header">
+        <div>
+          <span class="topic-num">Topic 09</span>
+          <h2 class="topic-title">CSS Display &amp; Flexbox</h2>
+        </div>
+        <span class="cat-badge">Layout</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Display Value</th><th>Starts New Line?</th><th>Respects Width / Height?</th><th>Vertical Margin / Padding?</th><th>Common HTML Elements</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>inline</code></td><td>No</td><td>No</td><td>Padding overlaps; margin ignored</td><td><code>&lt;span&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code></td></tr>
+            <tr><td><code>block</code></td><td>Yes</td><td>Yes (full width by default)</td><td>Yes</td><td><code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;h1&gt;</code></td></tr>
+            <tr><td><code>inline-block</code></td><td>No</td><td>Yes</td><td>Yes</td><td>Buttons, badges, pill chips</td></tr>
+            <tr><td><code>flex</code></td><td>Yes (container)</td><td>Yes (1D alignment &amp; gap)</td><td>Yes</td><td>Navbars, toolbars, card rows</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Interactive Display Mode Toggle (inline / block / inline-block / flex)</span>
+        <div class="controls-row" id="disp-btns">
+          <button type="button" class="action-btn" data-disp="inline">inline</button>
+          <button type="button" class="action-btn" data-disp="block">block</button>
+          <button type="button" class="action-btn" data-disp="inline-block">inline-block</button>
+          <button type="button" class="action-btn active" data-disp="flex">flex</button>
+        </div>
+        <div id="disp-stage" style="display:flex;gap:12px;min-height:130px;padding:20px;background:#ffffff;border:1px dashed var(--border-strong);border-radius:10px;align-items:center;">
+          <div class="d-item" style="width:110px;height:54px;background:#0f766e;color:#fff;border-radius:8px;padding:12px;font-weight:700;text-align:center;">Box 1</div>
+          <div class="d-item" style="width:110px;height:54px;background:#c2410c;color:#fff;border-radius:8px;padding:12px;font-weight:700;text-align:center;">Box 2</div>
+          <div class="d-item" style="width:110px;height:54px;background:#1e293b;color:#fff;border-radius:8px;padding:12px;font-weight:700;text-align:center;">Box 3</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Axis</th><th>Direction (<code>row</code>)</th><th>Direction (<code>column</code>)</th><th>Controlled By</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Main Axis</strong></td><td>Horizontal (Left → Right)</td><td>Vertical (Top → Bottom)</td><td><code>justify-content</code></td></tr>
+            <tr><td><strong>Cross Axis</strong></td><td>Vertical (Top → Bottom)</td><td>Horizontal (Left → Right)</td><td><code>align-items</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lab">
+        <span class="lab-label">Upgraded Flexbox Playground (with Dynamic Main &amp; Cross Axis Indicators)</span>
+        <div class="controls-grid">
+          <label class="control-item">flex-direction
+            <select id="fx-dir">
+              <option value="row" selected>row</option>
+              <option value="row-reverse">row-reverse</option>
+              <option value="column">column</option>
+              <option value="column-reverse">column-reverse</option>
+            </select>
+          </label>
+          <label class="control-item">justify-content (Main Axis)
+            <select id="fx-just">
+              <option value="flex-start">flex-start</option>
+              <option value="center" selected>center</option>
+              <option value="flex-end">flex-end</option>
+              <option value="space-between">space-between</option>
+              <option value="space-around">space-around</option>
+              <option value="space-evenly">space-evenly</option>
+            </select>
+          </label>
+          <label class="control-item">align-items (Cross Axis)
+            <select id="fx-align">
+              <option value="stretch">stretch</option>
+              <option value="flex-start">flex-start</option>
+              <option value="center" selected>center</option>
+              <option value="flex-end">flex-end</option>
+              <option value="baseline">baseline</option>
+            </select>
+          </label>
+          <label class="control-item">gap: <span id="fx-gap-val">16px</span>
+            <input type="range" id="fx-gap" min="0" max="32" value="16" />
+          </label>
+        </div>
+
+        <div class="flex-wrapper" id="fx-wrap">
+          <span class="axis-badge axis-main" id="axis-main-label">MAIN AXIS → justify-content</span>
+          <span class="axis-badge axis-cross" id="axis-cross-label">CROSS AXIS ↓ align-items</span>
+          <div id="fx-stage" style="display:flex;flex:1;flex-direction:row;justify-content:center;align-items:center;gap:16px;min-height:220px;border:1px dashed var(--border-strong);border-radius:10px;padding:16px;background:#faf8f5;">
+            <div style="background:#0f766e;color:#fff;padding:14px 20px;border-radius:8px;font-weight:700;font-size:0.95rem;">Item 1</div>
+            <div style="background:#c2410c;color:#fff;padding:22px 24px;border-radius:8px;font-weight:700;font-size:1.1rem;">Item 2</div>
+            <div style="background:#1e293b;color:#fff;padding:12px 20px;border-radius:8px;font-weight:700;font-size:0.88rem;">Item 3</div>
+          </div>
+        </div>
+
+        <div class="code-box">
+          <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>Live Flexbox CSS</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+          <pre><code id="fx-live-code"></code></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-subtitle">Sample Code</h3>
+        <div class="code-grid">
+          <div class="code-box">
+            <div class="code-bar"><div class="code-bar-left"><span class="lang-badge html">HTML</span><span>flexbox.html</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+            <pre><code>&lt;div class="flex-container"&gt;
+  &lt;div class="item"&gt;1&lt;/div&gt;
+  &lt;div class="item"&gt;2&lt;/div&gt;
+  &lt;div class="item"&gt;3&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><div class="code-bar-left"><span class="lang-badge">CSS</span><span>flexbox.css</span></div><button type="button" class="copy-btn">Copy Code</button></div>
+            <pre><code>.flex-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between; /* Main Axis */
+  align-items: center;            /* Cross Axis */
+  gap: 16px;
+}
+
+.item {
+  padding: 16px 24px;
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 8px;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- PURE HTML/CSS FLEXBOX VISUAL CHEATSHEET -->
+      <div class="flex-cheatsheet" aria-label="CSS Flexbox Visual Cheatsheet">
+        <div class="fc-header">
+          <h3>CSS Flexbox Visual Cheatsheet</h3>
+          <span>Pure HTML/CSS Diagrams</span>
+        </div>
+
+        <!-- 1. flex-direction -->
+        <div>
+          <h4 class="fc-group-title">flex-direction</h4>
+          <div class="fc-grid-4">
+            <div class="fc-card">
+              <div class="fc-box fc-dir-row">
+                <div class="fc-pill fc-pill-dir"></div>
+                <div class="fc-pill fc-pill-dir alt"></div>
+                <div class="fc-pill fc-pill-dir"></div>
+              </div>
+              <span class="fc-label">row</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-dir-col">
+                <div class="fc-pill fc-pill-dir"></div>
+                <div class="fc-pill fc-pill-dir alt"></div>
+                <div class="fc-pill fc-pill-dir"></div>
+              </div>
+              <span class="fc-label">column</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-dir-row-rev">
+                <div class="fc-pill fc-pill-dir"></div>
+                <div class="fc-pill fc-pill-dir alt"></div>
+                <div class="fc-pill fc-pill-dir"></div>
+              </div>
+              <span class="fc-label">row-reverse</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-dir-col-rev">
+                <div class="fc-pill fc-pill-dir"></div>
+                <div class="fc-pill fc-pill-dir alt"></div>
+                <div class="fc-pill fc-pill-dir"></div>
+              </div>
+              <span class="fc-label">column-reverse</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. align-items -->
+        <div>
+          <h4 class="fc-group-title">align-items</h4>
+          <div class="fc-grid-4">
+            <div class="fc-card">
+              <div class="fc-box fc-ai-start">
+                <div class="fc-pill fc-pill-sm"></div>
+                <div class="fc-pill fc-pill-lg alt"></div>
+                <div class="fc-pill fc-pill-md"></div>
+              </div>
+              <span class="fc-label">flex-start</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-ai-center">
+                <div class="fc-pill fc-pill-sm"></div>
+                <div class="fc-pill fc-pill-lg alt"></div>
+                <div class="fc-pill fc-pill-md"></div>
+              </div>
+              <span class="fc-label">center</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-ai-end">
+                <div class="fc-pill fc-pill-sm"></div>
+                <div class="fc-pill fc-pill-lg alt"></div>
+                <div class="fc-pill fc-pill-md"></div>
+              </div>
+              <span class="fc-label">flex-end</span>
+            </div>
+            <div class="fc-card">
+              <div class="fc-box fc-ai-stretch">
+                <div class="fc-pill fc-pill-sm"></div>
+                <div class="fc-pill fc-pill-lg alt"></div>
+                <div class="fc-pill fc-pill-md"></div>
+              </div>
+              <span class="fc-label">stretch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. justify-content & 4. align-content -->
+        <div class="fc-two-col">
+          <div>
+            <h4 class="fc-group-title">justify-content</h4>
+            <div class="fc-grid-6" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="fc-card">
+                <div class="fc-box fc-jc-start">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">flex-start</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-jc-center">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">center</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-jc-end">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">flex-end</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-jc-between">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">space-between</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-jc-around">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">space-around</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-jc-evenly">
+                  <div class="fc-pill fc-pill-bar"></div>
+                  <div class="fc-pill fc-pill-bar alt"></div>
+                  <div class="fc-pill fc-pill-bar"></div>
+                </div>
+                <span class="fc-label">space-evenly</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="fc-group-title">align-content <span style="font-weight:500;color:var(--ink-muted);">(flex-wrap: wrap)</span></h4>
+            <div class="fc-grid-6" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-start">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">flex-start</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-center">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">center</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-end">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">flex-end</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-stretch">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">stretch</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-between">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">space-between</span>
+              </div>
+              <div class="fc-card">
+                <div class="fc-box fc-box-tall fc-ac-around">
+                  <div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div>
+                  <div class="fc-pill fc-pill-wrap alt"></div><div class="fc-pill fc-pill-wrap"></div><div class="fc-pill fc-pill-wrap alt"></div>
+                </div>
+                <span class="fc-label">space-around</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      CSS Fundamentals — Interactive Beginner's Guide • 100% self-contained single file.
+    </div>
+  </footer>
+
+  <script>
+    // Copy to clipboard (safe execCommand fallback for all environments)
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      const code = btn.closest('.code-box').querySelector('pre').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy Code';
+        btn.classList.remove('copied');
+      }, 1400);
+    });
+
+    // Topic 1: Styled vs Raw HTML Toggle
+    const t1Styled = document.getElementById('t1-styled');
+    const t1Raw = document.getElementById('t1-raw');
+    const t1Card = document.getElementById('t1-card');
+    const t1H = document.getElementById('t1-h');
+    const t1P = document.getElementById('t1-p');
+    const t1Btn = document.getElementById('t1-btn');
+    if (t1Styled && t1Raw && t1Card && t1H && t1P && t1Btn) {
+      t1Styled.addEventListener('click', () => {
+        t1Styled.classList.add('active'); t1Raw.classList.remove('active');
+        t1Card.style.cssText = 'width:100%;max-width:460px;padding:22px;border-radius:12px;border:1px solid #99d5cc;background:#e6f4f1;transition:all 0.25s;';
+        t1H.style.cssText = 'margin:0 0 8px;color:#0f766e;font-size:1.25rem;';
+        t1P.style.cssText = 'margin:0 0 14px;color:#1c1917;font-size:0.94rem;';
+        t1Btn.style.cssText = 'background:#0f766e;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;';
+      });
+      t1Raw.addEventListener('click', () => {
+        t1Raw.classList.add('active'); t1Styled.classList.remove('active');
+        t1Card.style.cssText = 'width:100%;max-width:460px;padding:0;border:none;background:transparent;';
+        t1H.style.cssText = 'margin:6px 0;color:#000;font-family:serif;font-size:1.1rem;';
+        t1P.style.cssText = 'margin:6px 0;color:#000;font-family:serif;font-size:1rem;';
+        t1Btn.style.cssText = '';
+      });
+    }
+
+    // Topic 2: Selector Highlighter Lab
+    const selStage = document.getElementById('sel-stage');
+    const selLive = document.getElementById('sel-live-code');
+    document.querySelectorAll('#sel-buttons .action-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sel-buttons .action-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        selStage.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
+        const sel = btn.dataset.sel;
+        if (sel === 'none') {
+          selLive.textContent = '/* Click any selector chip above to inspect its CSS rule */';
+          return;
+        }
+        selStage.querySelectorAll(sel).forEach((el) => el.classList.add('hl'));
+        selLive.textContent = `${sel} {\n  outline: 3px solid #c2410c;\n  background-color: #fff0e8;\n}`;
+      });
+    });
+
+    // Topic 3: Box Model Lab
+    const bmPad = document.getElementById('bm-pad'), bmBrd = document.getElementById('bm-brd'), bmMgn = document.getElementById('bm-mgn');
+    function updateBM() {
+      const p = +bmPad.value, b = +bmBrd.value, m = +bmMgn.value;
+      document.getElementById('bm-pad-val').textContent = p + 'px';
+      document.getElementById('bm-brd-val').textContent = b + 'px';
+      document.getElementById('bm-mgn-val').textContent = m + 'px';
+      const box = document.getElementById('bm-box');
+      box.style.padding = p + 'px';
+      box.style.borderWidth = b + 'px';
+      box.style.margin = m + 'px';
+      const totalW = 180 + (p * 2) + (b * 2);
+      const totalH = 68 + (p * 2) + (b * 2);
+      document.getElementById('bm-dim-readout').textContent = `Rendered Box (content + padding + border): ${totalW}px × ${totalH}px (+ ${m}px margin on each side)`;
+      document.getElementById('bm-live-code').textContent = `.box {\n  width: 180px;\n  height: 68px;\n  padding: ${p}px;\n  border: ${b}px solid #0f766e;\n  margin: ${m}px;\n  outline: 2px dashed #c2410c;\n}`;
+    }
+    [bmPad, bmBrd, bmMgn].forEach((el) => el.addEventListener('input', updateBM));
+    updateBM();
+
+    // Topic 4: Box-Sizing Live Comparison
+    const bsPad = document.getElementById('bs-pad');
+    function updateBS() {
+      const p = +bsPad.value;
+      document.getElementById('bs-pad-val').textContent = p + 'px';
+      document.getElementById('bs-content').style.padding = p + 'px';
+      document.getElementById('bs-border').style.padding = p + 'px';
+      document.getElementById('bs-content-w').textContent = (240 + p * 2 + 16) + 'px';
+      document.getElementById('bs-border-w').textContent = '240px';
+    }
+    bsPad.addEventListener('input', updateBS);
+    updateBS();
+
+    // Topic 5: Color Mixer Lab
+    const cR = document.getElementById('c-r'), cG = document.getElementById('c-g'), cB = document.getElementById('c-b'), cA = document.getElementById('c-a');
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (d !== 0) {
+        s = d / (1 - Math.abs(2 * l - 1));
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+    }
+    function updateColor() {
+      const r = +cR.value, g = +cG.value, b = +cB.value, a = +cA.value;
+      document.getElementById('c-r-val').textContent = r;
+      document.getElementById('c-g-val').textContent = g;
+      document.getElementById('c-b-val').textContent = b;
+      document.getElementById('c-a-val').textContent = a.toFixed(2);
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      const [h, s, l] = rgbToHsl(r, g, b);
+      document.getElementById('c-swatch').style.background = `rgba(${r}, ${g}, ${b}, ${a})`;
+      document.getElementById('c-out-hex').textContent = hex;
+      document.getElementById('c-out-rgb').textContent = `rgb(${r}, ${g}, ${b})`;
+      document.getElementById('c-out-rgba').textContent = `rgba(${r}, ${g}, ${b}, ${a})`;
+      document.getElementById('c-out-hsl').textContent = `hsl(${h}, ${s}%, ${l}%)`;
+      document.getElementById('c-out-hsla').textContent = `hsla(${h}, ${s}%, ${l}%, ${a})`;
+    }
+    [cR, cG, cB, cA].forEach((el) => el.addEventListener('input', updateColor));
+    updateColor();
+
+    // Topic 6: Background Lab (Offline SVG Landscape/Emblem)
+    const bgSvg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="160" viewBox="0 0 220 160">
+        <rect width="220" height="160" rx="14" fill="#0f766e" fill-opacity="0.14"/>
+        <circle cx="170" cy="42" r="20" fill="#c2410c" fill-opacity="0.75"/>
+        <path d="M0 135 L68 65 L125 112 L168 78 L220 135 L220 160 L0 160 Z" fill="#0f766e" fill-opacity="0.85"/>
+        <path d="M0 148 L95 92 L155 130 L220 100 L220 160 L0 160 Z" fill="#134e4a" fill-opacity="0.85"/>
+        <text x="16" y="34" fill="#0f766e" font-family="system-ui,sans-serif" font-size="14" font-weight="800">CSS SVG</text>
+      </svg>`
+    );
+    const bgStage = document.getElementById('bg-stage');
+    bgStage.style.backgroundImage = `url("${bgSvg}")`;
+    function updateBg() {
+      const rep = document.getElementById('bg-repeat').value;
+      const sz = document.getElementById('bg-size').value;
+      const pos = document.getElementById('bg-pos').value;
+      bgStage.style.backgroundRepeat = rep;
+      bgStage.style.backgroundSize = sz;
+      bgStage.style.backgroundPosition = pos;
+      document.getElementById('bg-live-code').textContent = `.banner {\n  background-color: #e6f4f1;\n  background-image: url("emblem.svg");\n  background-repeat: ${rep};\n  background-size: ${sz};\n  background-position: ${pos};\n}`;
+    }
+    ['bg-repeat', 'bg-size', 'bg-pos'].forEach((id) => document.getElementById(id).addEventListener('change', updateBg));
+    updateBg();
+
+    // Topic 7: Box-Shadow Studio
+    const shX = document.getElementById('sh-x'), shY = document.getElementById('sh-y'), shB = document.getElementById('sh-b'), shS = document.getElementById('sh-s'), shCol = document.getElementById('sh-col'), shIn = document.getElementById('sh-inset');
+    function hexToRgba(hex, a) {
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${a})`;
+    }
+    function updateShadow() {
+      const x = shX.value, y = shY.value, b = shB.value, s = shS.value, ins = shIn.checked ? 'inset ' : '';
+      document.getElementById('sh-x-val').textContent = x + 'px';
+      document.getElementById('sh-y-val').textContent = y + 'px';
+      document.getElementById('sh-b-val').textContent = b + 'px';
+      document.getElementById('sh-s-val').textContent = s + 'px';
+      const val = `${ins}${x}px ${y}px ${b}px ${s}px ${hexToRgba(shCol.value, 0.28)}`;
+      document.getElementById('sh-preview').style.boxShadow = val;
+      document.getElementById('sh-live-code').textContent = `.card {\n  box-shadow: ${val};\n}`;
+    }
+    [shX, shY, shB, shS, shCol, shIn].forEach((el) => el.addEventListener('input', updateShadow));
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'soft') { shX.value = 0; shY.value = 6; shB.value = 18; shS.value = 0; shIn.checked = false; }
+        if (p === 'float') { shX.value = 0; shY.value = 18; shB.value = 38; shS.value = -4; shIn.checked = false; }
+        if (p === 'inset') { shX.value = 0; shY.value = 4; shB.value = 12; shS.value = 0; shIn.checked = true; }
+        updateShadow();
+      });
+    });
+    updateShadow();
+
+    // Topic 8: Typography Lab
+    function updateType() {
+      const fam = document.getElementById('ty-fam').value;
+      const sz = document.getElementById('ty-size').value + 'px';
+      const wt = document.getElementById('ty-wt').value;
+      const lh = document.getElementById('ty-lh').value;
+      const ls = document.getElementById('ty-ls').value + 'px';
+      const al = document.getElementById('ty-align').value;
+      const tr = document.getElementById('ty-tr').value;
+      document.getElementById('ty-size-val').textContent = sz;
+      document.getElementById('ty-lh-val').textContent = lh;
+      document.getElementById('ty-ls-val').textContent = ls;
+      const s = document.getElementById('ty-sample');
+      Object.assign(s.style, { fontFamily: fam, fontSize: sz, fontWeight: wt, lineHeight: lh, letterSpacing: ls, textAlign: al, textTransform: tr });
+      document.getElementById('ty-live-code').textContent = `.text {\n  font-family: ${fam};\n  font-size: ${sz};\n  font-weight: ${wt};\n  line-height: ${lh};\n  letter-spacing: ${ls};\n  text-align: ${al};\n  text-transform: ${tr};\n}`;
+    }
+    ['ty-fam', 'ty-size', 'ty-wt', 'ty-lh', 'ty-ls', 'ty-align', 'ty-tr'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateType);
+      document.getElementById(id).addEventListener('change', updateType);
+    });
+    updateType();
+
+    // Topic 9: Display Toggle Lab
+    const dispStage = document.getElementById('disp-stage');
+    const dItems = Array.from(dispStage.querySelectorAll('.d-item'));
+    document.querySelectorAll('#disp-btns .action-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#disp-btns .action-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        const mode = btn.dataset.disp;
+        if (mode === 'flex') {
+          dispStage.style.display = 'flex';
+          dItems.forEach((el) => { el.style.display = 'block'; el.style.margin = '0'; });
+        } else {
+          dispStage.style.display = 'block';
+          dItems.forEach((el) => {
+            el.style.display = mode;
+            el.style.margin = mode === 'block' ? '0 0 8px 0' : '4px';
+          });
+        }
+      });
+    });
+
+    // Topic 9: Upgraded Flexbox Playground Lab
+    function updateFlex() {
+      const dir = document.getElementById('fx-dir').value;
+      const just = document.getElementById('fx-just').value;
+      const align = document.getElementById('fx-align').value;
+      const gap = document.getElementById('fx-gap').value + 'px';
+      document.getElementById('fx-gap-val').textContent = gap;
+      const stage = document.getElementById('fx-stage');
+      Object.assign(stage.style, { flexDirection: dir, justifyContent: just, alignItems: align, gap: gap });
+      const wrap = document.getElementById('fx-wrap');
+      const isCol = dir.startsWith('column');
+      wrap.classList.toggle('is-column', isCol);
+      document.getElementById('axis-main-label').textContent = isCol ? 'MAIN AXIS ↓ justify-content' : 'MAIN AXIS → justify-content';
+      document.getElementById('axis-cross-label').textContent = isCol ? 'CROSS AXIS → align-items' : 'CROSS AXIS ↓ align-items';
+      document.getElementById('fx-live-code').textContent = `.flex-container {\n  display: flex;\n  flex-direction: ${dir};\n  justify-content: ${just}; /* Main Axis */\n  align-items: ${align};       /* Cross Axis */\n  gap: ${gap};\n}`;
+    }
+    ['fx-dir', 'fx-just', 'fx-align', 'fx-gap'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateFlex);
+      document.getElementById(id).addEventListener('change', updateFlex);
+    });
+    updateFlex();
+  </script>
+</body>
+</html>
